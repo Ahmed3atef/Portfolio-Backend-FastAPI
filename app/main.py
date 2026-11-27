@@ -1,4 +1,5 @@
 import logging
+import platform
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -81,8 +82,8 @@ _CSP = "; ".join(
     [
         "default-src 'self'",
         "img-src 'self' data: blob: https://res.cloudinary.com",
-        "style-src 'self' https://cdnjs.cloudflare.com",
-        "font-src 'self' https://cdnjs.cloudflare.com",
+        "style-src 'self'",
+        "font-src 'self'",
         "script-src 'self'",
         "connect-src 'self'",
         "object-src 'none'",
@@ -123,8 +124,22 @@ app.include_router(admin_router)
 
 
 @app.get("/", include_in_schema=False)
-async def landing_page(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+async def landing_page(request: Request, db: DbSession):
+    try:
+        await db.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        logger.exception("Landing page database check failed")
+        db_ok = False
+    return templates.TemplateResponse(
+        request,
+        "index.html",
+        {
+            "db_ok": db_ok,
+            "version": app.version,
+            "python_version": platform.python_version(),
+        },
+    )
 
 
 @app.get(settings.admin_path, include_in_schema=False)

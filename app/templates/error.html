@@ -4,21 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>{{ status_code }} // CYBERNETIC CORE</title>
-    <link rel="icon" href="{{ static('core/favicon.png') }}" type="image/png"/>
-    <link rel="stylesheet" href="{{ static('core/styles.css') }}"/>
+    <title>{{ status_code }} — CYBERNETIC CORE</title>
+    <link rel="icon" href="{{ static('core/favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ static('admin/admin.css') }}">
+    <link rel="stylesheet" href="{{ static('core/landing.css') }}">
 </head>
-<body>
-    <div class="grid-bg"></div>
-    <div class="container">
-        <div class="header">
-            <h1 class="title">/// ERROR {{ status_code }} ///</h1>
-            <h2 class="subtitle">SIGNAL LOST</h2>
-            <p class="description">{{ message }}</p>
+<body class="landing">
+<div class="grid-bg"></div>
+<main class="landing-wrap landing-wrap-sm">
+    <div class="terminal landing-terminal">
+        <div class="terminal-bar">
+            <span class="dots"><i class="dot red"></i><i class="dot yellow"></i><i class="dot green"></i></span>
+            <span class="terminal-title">ahmed@portfolio: ~ — zsh</span>
         </div>
-        <div class="buttons-container">
-            <a href="/"><button class="cyber-button green-btn">RETURN TO CORE</button></a>
+        <div class="terminal-body">
+            <p class="line"><span class="p-user">ahmed@portfolio</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-dollar">$</span> <span class="p-cmd">curl -i {{ request.url.path }}</span></p>
+            <pre class="status-out"><span class="c-pink">HTTP {{ status_code }}</span> <span class="muted">// signal lost</span>
+
+<span class="c-pink">error:</span> {{ message }}</pre>
+            <nav class="link-grid link-grid-2" aria-label="Links">
+                <a class="link-card" href="/"><span class="ext ext-html">&lt;&gt;</span><span class="link-name">cd ~</span><span class="link-desc muted"># return to core</span></a>
+                <a class="link-card" href="/docs"><span class="ext ext-json">{}</span><span class="link-name">docs/</span><span class="link-desc muted"># API reference</span></a>
+            </nav>
         </div>
     </div>
+</main>
 </body>
 </html>

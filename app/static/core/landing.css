@@ -1,0 +1,60 @@
+/* Landing + error pages: same IDE/terminal theme as the admin (admin.css provides the base). */
+body.landing {
+    /* admin.css sets height: 100%; let tall content grow instead of overflowing upwards */
+    height: auto;
+    min-height: 100vh;
+    display: flex; justify-content: center;
+    padding: 40px 16px;
+}
+.landing-wrap { width: min(980px, 100%); margin: auto 0; }  /* centred when short, scrolls when tall */
+.landing-wrap-sm { width: min(680px, 100%); }
+.landing-terminal { display: flex; flex-direction: column; }
+.landing-terminal .terminal-body { padding: 26px 30px 22px; }
+
+.line { margin: 18px 0 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line:first-child { margin-top: 0; }
+.line .cursor { vertical-align: -3px; }
+
+.banner { font-family: var(--mono); line-height: 1.9; margin: 4px 0 6px; white-space: pre-wrap; }
+.banner .c-green { font-weight: 700; letter-spacing: .08em; text-shadow: 0 0 18px rgba(0, 255, 136, .45); }
+.banner-title {
+    display: inline-block; margin: 2px 0;
+    font-size: clamp(30px, 6vw, 52px); font-weight: 800; letter-spacing: .06em; line-height: 1.15;
+    background: linear-gradient(90deg, var(--green), var(--cyan) 55%, var(--purple));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.status-out { font-family: var(--mono); line-height: 1.9; white-space: pre-wrap; margin-bottom: 18px; }
+
+.link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.link-card {
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+    padding: 14px 16px; border-radius: var(--radius);
+    background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    position: relative; overflow: hidden; transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.link-card::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 2px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    transform: scaleX(0); transform-origin: left; transition: transform .25s;
+}
+.link-card:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--line-2); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.link-card:hover::after { transform: scaleX(1); }
+.link-card-pink::after { background: linear-gradient(90deg, var(--pink), var(--orange)); }
+.link-card-cyan::after { background: linear-gradient(90deg, var(--cyan), var(--purple)); }
+.link-card .ext { grid-row: 1 / span 2; }
+.link-name { color: #fff; font-weight: 700; }
+.link-desc { font-size: 12px; }
+
+.endpoints a { color: var(--green); }
+
+.landing-statusbar { border-radius: 0 0 12px 12px; }
+.sb-fail { color: var(--pink); }
+
+@media (max-width: 640px) {
+    body.landing { padding: 16px 10px; }
+    .line, .status-out, .endpoints { font-size: 12px; }
+    .link-grid { grid-template-columns: 1fr; }
+    .landing-terminal .terminal-body { padding: 20px 18px; }
+    .landing-statusbar .sb-item:not(.sb-accent):not(.sb-ok):not(.sb-fail) { display: none; }
+}

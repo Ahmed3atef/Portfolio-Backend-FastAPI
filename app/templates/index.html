@@ -3,60 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBERNETIC CORE - Digital Portfolio</title>
-    <link rel="icon" href="{{ static('core/favicon.png') }}" type="image/png"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="{{ static('core/styles.css') }}"/>
+    <title>CYBERNETIC CORE — Portfolio API</title>
+    <meta name="description" content="Backend API powering Ahmed Atef's portfolio.">
+    <link rel="icon" href="{{ static('core/favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ static('admin/admin.css') }}">
+    <link rel="stylesheet" href="{{ static('core/landing.css') }}">
 </head>
-<body>
-    <div class="grid-bg"></div>
-    
-    <div class="container">
-        <div class="header">
-            <h1 class="title">/// WELCOME TO THE GRID ///</h1>
-            <h2 class="subtitle">CYBERNETIC CORE</h2>
-            <p class="description">NODE FOR DATA TRANSMISSION // DIGITAL PORTFOLIO</p>
+<body class="landing">
+<div class="grid-bg"></div>
+<main class="landing-wrap">
+    <div class="terminal landing-terminal">
+        <div class="terminal-bar">
+            <span class="dots"><i class="dot red"></i><i class="dot yellow"></i><i class="dot green"></i></span>
+            <span class="terminal-title">ahmed@portfolio: ~ — zsh</span>
         </div>
-        
-        <div class="buttons-container">
-            <a href="/docs">
-                <button class="cyber-button green-btn" id="api-btn">
-                    <i class="fas fa-plug"></i>
-                    ACCESS API ROOT // PROTOCOL: JSON
-                </button>
-            </a>
-            
-            <a href="{{ admin_url() }}">
-                <button class="cyber-button pink-btn" id="admin-btn">
-                    <i class="fas fa-terminal"></i>
-                    OVERRIDE: ADMIN TERMINAL
-                </button>
-            </a>
-            <a href="{{ frontend_url }}">
-                <button class="cyber-button blue-btn" id="visual-btn">
-                    <i class="fas fa-desktop"></i>
-                    DEPLOY FRONTLINE: VISUAL INTERFACE
-                </button>
-            </a>
-            <a href="/redoc">
-                <button class="cyber-button orange-btn" id="docs-btn">
-                    <i class="fas fa-file-code"></i>
-                    DOCS.PROTOCOL // SCHEMATIC & ENDPOINTS
-                </button>
-            </a>
+
+        <div class="terminal-body">
+            <p class="line"><span class="p-user">ahmed@portfolio</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-dollar">$</span> <span class="p-cmd">cat welcome.txt</span></p>
+            <pre class="banner" aria-label="Cybernetic Core">
+<span class="c-green">/// WELCOME TO THE GRID ///</span>
+<span class="banner-title">CYBERNETIC CORE</span>
+<span class="muted">// node for data transmission · digital portfolio backend</span></pre>
+
+            <p class="line"><span class="p-user">ahmed@portfolio</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-dollar">$</span> <span class="p-cmd">systemctl status core</span></p>
+            <pre class="status-out"><span class="{{ 'c-green' if db_ok else 'c-pink' }}">{{ '[ OK ]' if db_ok else '[FAIL]' }}</span> database      <span class="muted">{{ 'connected' if db_ok else 'unreachable' }}</span>
+<span class="c-green">[ OK ]</span> api           <span class="muted">v{{ version }} · FastAPI · Python {{ python_version }}</span>
+<span class="c-green">[ OK ]</span> transport     <span class="muted">TLS · CORS locked · CSP enforced</span></pre>
+
+            <p class="line"><span class="p-user">ahmed@portfolio</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-dollar">$</span> <span class="p-cmd">ls -l ~/links</span></p>
+            <nav class="link-grid" aria-label="Links">
+                <a class="link-card" href="/docs">
+                    <span class="ext ext-json">{}</span>
+                    <span class="link-name">docs/</span>
+                    <span class="link-desc muted"># interactive API · Swagger</span>
+                </a>
+                <a class="link-card" href="/redoc">
+                    <span class="ext ext-md">md</span>
+                    <span class="link-name">redoc/</span>
+                    <span class="link-desc muted"># schematic &amp; endpoints</span>
+                </a>
+                <a class="link-card link-card-pink" href="{{ admin_url() }}">
+                    <span class="ext ext-py">py</span>
+                    <span class="link-name">admin/</span>
+                    <span class="link-desc muted"># override: admin terminal</span>
+                </a>
+                <a class="link-card link-card-cyan" href="{{ frontend_url }}" rel="noopener">
+                    <span class="ext ext-js">js</span>
+                    <span class="link-name">frontend/</span>
+                    <span class="link-desc muted"># deploy frontline: visual interface</span>
+                </a>
+            </nav>
+
+            <p class="line"><span class="p-user">ahmed@portfolio</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-dollar">$</span> <span class="p-cmd">curl -s {{ request.base_url }}api/ --help</span></p>
+            <pre class="code-block endpoints"><span class="c-pink">GET</span>  <a href="/api/profile-data/">/api/profile-data/</a>  <span class="muted"># profile</span>
+<span class="c-pink">GET</span>  <a href="/api/skills/">/api/skills/</a>        <span class="muted"># skill categories</span>
+<span class="c-pink">GET</span>  <a href="/api/experience/">/api/experience/</a>    <span class="muted"># work experience</span>
+<span class="c-pink">GET</span>  <a href="/api/projects/">/api/projects/</a>      <span class="muted"># projects</span>
+<span class="c-pink">GET</span>  <a href="/api/rewards/">/api/rewards/</a>       <span class="muted"># rewards &amp; certificates</span>
+<span class="c-orange">POST</span> <span class="c-green">/api/contact/</span>       <span class="muted"># contact form → email</span></pre>
+
+            <p class="line"><span class="p-user">ahmed@portfolio</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-dollar">$</span> <span class="cursor"></span></p>
         </div>
-        
-        <div class="status-bar">
-            <div class="status-item">
-                <div class="status-indicator online-indicator"></div>
-                <span>SYSTEM STATUS: ONLINE & OPERATIONAL</span>
-            </div>
-            
-            <div class="status-item">
-                <div class="status-indicator integrity-indicator"></div>
-                <span>DATA INTEGRITY: HIGH // ENGINE: FASTAPI</span>
-            </div>
-        </div>
+
+        <footer class="statusbar landing-statusbar">
+            <span class="sb-item sb-accent">⎇ main</span>
+            <span class="sb-item {{ 'sb-ok' if db_ok else 'sb-fail' }}">● {{ 'online' if db_ok else 'degraded' }}</span>
+            <span class="sb-spacer"></span>
+            <span class="sb-item">FastAPI</span>
+            <span class="sb-item">Python {{ python_version }}</span>
+            <span class="sb-item">UTF-8</span>
+        </footer>
     </div>
+</main>
 </body>
 </html>

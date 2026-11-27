@@ -253,7 +253,9 @@ async def test_landing_page_and_legacy_docs_redirect(client):
     page = await client.get("/")
     assert page.status_code == 200
     assert "CYBERNETIC CORE" in page.text
-    assert "Content-Security-Policy" in page.headers
+    assert "[ OK ]</span> database" in page.text  # live DB status line
+    assert "cdnjs" not in page.text  # no third-party assets
+    assert "style-src 'self';" in page.headers["Content-Security-Policy"]
     assert (await client.get("/swagger/")).headers["location"] == "/docs"
     assert (await client.get("/docs")).status_code == 200
 
@@ -275,3 +277,28 @@ async def test_unknown_page_is_html_404(client):
     response = await client.get("/nope")
     assert response.status_code == 404
     assert "text/html" in response.headers["content-type"]
+
+
+async def test_landing_page_reports_database_failure(client):
+    from app.database import get_db
+    from app.main import app
+
+    class BrokenSession:
+        async def execute(self, *_args, **_kwargs):
+            raise ConnectionError("db down")
+
+    async def broken_db():
+        yield BrokenSession()
+
+    app.dependency_overrides[get_db] = broken_db
+    page = await client.get("/")
+    assert page.status_code == 200
+    assert "[FAIL]" in page.text
+    assert "unreachable" in page.text
+
+
+async def test_error_page_uses_terminal_theme(client):
+    page = await client.get("/does-not-exist")
+    assert page.status_code == 404
+    assert "HTTP 404" in page.text
+    assert "admin/admin.css" in page.text
