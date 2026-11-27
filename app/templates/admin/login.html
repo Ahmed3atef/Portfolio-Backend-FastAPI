@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}login{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block layout %}
+<div class="grid-bg"></div>
+<main class="login-wrap">
+    <div class="terminal">
+        <div class="terminal-bar">
+            <span class="dots"><i class="dot red"></i><i class="dot yellow"></i><i class="dot green"></i></span>
+            <span class="terminal-title">ssh admin@portfolio — 80×24</span>
+        </div>
+        <div class="terminal-body">
+            <pre class="boot">Last login: secured · TLS · argon2id
+<span class="c-green">portfolio</span> admin console <span class="muted">v2.0.0 (fastapi)</span>
+<span class="muted">Authorized access only. Attempts are rate-limited and logged.</span></pre>
+
+            {% if error %}
+            <div class="alert alert-error" role="alert"><span class="alert-tag">[FAIL]</span> {{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="{{ admin_url('login') }}" class="login-form" autocomplete="on">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ next }}">
+                <label class="term-field">
+                    <span class="term-label"><span class="c-green">➜</span> <span class="c-cyan">login:</span></span>
+                    <input type="email" name="email" value="{{ email or '' }}" required maxlength="254" autocomplete="username" autofocus spellcheck="false">
+                </label>
+                <label class="term-field">
+                    <span class="term-label"><span class="c-green">➜</span> <span class="c-cyan">password:</span></span>
+                    <input type="password" name="password" required maxlength="128" autocomplete="current-password">
+                </label>
+                <button type="submit" class="btn btn-primary btn-block">./authenticate --admin ⏎</button>
+            </form>
+        </div>
+    </div>
+    <p class="login-foot"><a href="/">← back to core</a></p>
+</main>
+{% endblock %}

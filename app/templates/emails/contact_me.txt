@@ -1,0 +1,12 @@
+New Inquiry Received
+
+You have a new message from your portfolio contact form.
+
+Sender Name: {{ name }}
+Email Address: {{ email }}
+
+Message:
+{{ message }}
+
+--
+Sent via Portfolio Contact Form • {{ timestamp }}

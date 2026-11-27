@@ -1,0 +1,90 @@
+{% extends "admin/base.html" %}
+{% set active = resource.slug %}
+{% set is_new = obj is none %}
+{% block title %}{{ 'new' if is_new else 'edit' }} {{ resource.singular | lower }}{% endblock %}
+{% block tab %}{{ resource.slug | replace('-', '_') }}.py{% if not is_new %}:{{ obj.id }}{% endif %} ●{% endblock %}
+{% block path %}{{ resource.slug }}{% endblock %}
+{% block command %}{{ 'touch new' if is_new else 'vim ' ~ obj.id }}{% endblock %}
+{% block content %}
+<h1 class="h1">
+    {% if is_new %}<span class="c-pink">new</span> <span class="c-cyan">{{ resource.model.__name__ }}</span>()
+    {% else %}<span class="c-cyan">{{ resource.model.__name__ }}</span>(<span class="c-orange">id</span>=<span class="c-purple">{{ obj.id }}</span>)
+    {% endif %}
+</h1>
+
+{% if errors['__all__'] %}
+<div class="alert alert-error" role="alert"><span class="alert-tag">[FAIL]</span> {{ errors['__all__'] }}</div>
+{% elif errors %}
+<div class="alert alert-error" role="alert"><span class="alert-tag">[FAIL]</span> ValidationError: {{ errors | length }} field(s) need attention.</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="code-form" novalidate
+      action="{{ admin_url(resource.slug ~ ('/new' if is_new else '/' ~ obj.id ~ '/edit')) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="code-lines">
+    {% for f in resource.fields %}
+        {% set value = values.get(f.name) %}
+        {% set err = errors.get(f.name) %}
+        {% set fid = 'f-' ~ f.name %}
+        <div class="field {% if err %}has-error{% endif %} {% if f.kind in [Kind.TEXTAREA, Kind.LINES] %}field-wide{% endif %}">
+            <label for="{{ fid }}" class="field-label">
+                <span class="ln">{{ loop.index }}</span>
+                <span class="c-orange">{{ f.name }}</span><span class="muted">:</span>
+                <span class="c-cyan">{% if f.kind == Kind.BOOL %}bool{% elif f.kind == Kind.DATE %}date{% elif f.kind == Kind.LINES %}list[str]{% elif f.kind in [Kind.IMAGE, Kind.PDF] %}File{% elif f.kind == Kind.USER %}User{% else %}str{% endif %}{% if not f.required %} | None{% endif %}</span>
+                <span class="muted">=</span>
+                <span class="field-human muted"># {{ f.label }}</span>
+            </label>
+
+            {% if f.kind == Kind.TEXTAREA or f.kind == Kind.LINES %}
+                <textarea id="{{ fid }}" name="{{ f.name }}" rows="{{ 8 if f.kind == Kind.LINES else 6 }}" {% if f.required %}required{% endif %} spellcheck="{{ 'true' if f.kind == Kind.TEXTAREA else 'false' }}">{{ value or '' }}</textarea>
+            {% elif f.kind == Kind.BOOL %}
+                <label class="switch">
+                    <input id="{{ fid }}" type="checkbox" name="{{ f.name }}" {% if value %}checked{% endif %}>
+                    <span class="switch-track"></span>
+                    <span class="switch-text"></span>
+                </label>
+            {% elif f.kind == Kind.USER %}
+                <select id="{{ fid }}" name="{{ f.name }}" required>
+                    <option value="">— select user —</option>
+                    {% for u in users %}
+                    <option value="{{ u.id }}" {% if value is not none and value|string == u.id|string %}selected{% endif %}>{{ u.email }}{% if u.full_name.strip() %} ({{ u.full_name }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+            {% elif f.kind == Kind.IMAGE or f.kind == Kind.PDF %}
+                {% set ff = resource.files[f.name] %}
+                {% set current = obj and obj[ff.url_attr] %}
+                <div class="file-field">
+                    {% if f.kind == Kind.IMAGE %}
+                    <img class="preview {% if not current %}hidden{% endif %}" src="{{ current or '' }}" alt="" data-preview-for="{{ fid }}">
+                    {% elif current %}
+                    <a class="file-current" href="{{ current }}" target="_blank" rel="noopener noreferrer">↗ current.pdf</a>
+                    {% endif %}
+                    <label class="dropzone">
+                        <input id="{{ fid }}" type="file" name="{{ f.name }}"
+                               accept="{{ 'image/jpeg,image/png,image/webp,image/gif' if f.kind == Kind.IMAGE else 'application/pdf,.pdf' }}"
+                               {% if is_new %}required{% endif %}>
+                        <span class="dropzone-text"><span class="c-green">$</span> upload {{ 'image' if f.kind == Kind.IMAGE else 'pdf' }} <span class="muted" data-filename-for="{{ fid }}">{{ '— keep current if empty' if current else '— required' }}</span></span>
+                    </label>
+                </div>
+            {% else %}
+                <input id="{{ fid }}" name="{{ f.name }}"
+                       type="{% if f.kind == Kind.URL %}url{% elif f.kind == Kind.EMAIL %}email{% elif f.kind == Kind.DATE %}date{% elif f.kind == Kind.PASSWORD %}password{% elif f.kind == Kind.PHONE %}tel{% else %}text{% endif %}"
+                       value="{{ value if value is not none and f.kind != Kind.PASSWORD else '' }}"
+                       {% if f.max_length %}maxlength="{{ f.max_length }}"{% endif %}
+                       {% if f.required %}required{% endif %}
+                       {% if f.kind == Kind.PASSWORD %}autocomplete="new-password"{% endif %}
+                       spellcheck="false">
+            {% endif %}
+
+            {% if f.help %}<p class="help muted"># {{ f.help }}</p>{% endif %}
+            {% if err %}<p class="error"><span class="c-pink">✗</span> {{ err }}</p>{% endif %}
+        </div>
+    {% endfor %}
+    </div>
+
+    <div class="form-actions">
+        <a class="btn btn-ghost" href="{{ admin_url(resource.slug ~ '/') }}">:q! <span class="muted">cancel</span></a>
+        <button type="submit" class="btn btn-primary">:wq <span class="muted-dark">save</span></button>
+    </div>
+</form>
+{% endblock %}

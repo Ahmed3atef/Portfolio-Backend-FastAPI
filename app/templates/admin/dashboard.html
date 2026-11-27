@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block title %}dashboard{% endblock %}
+{% set active = 'dashboard' %}
+{% block content %}
+<h1 class="h1"><span class="c-muted">#</span> Welcome back, <span class="c-green">{{ current_user.first_name or current_user.email }}</span></h1>
+<p class="lead muted">// Content management for your portfolio. Changes go live on the API immediately.</p>
+
+<div class="cards">
+    {% for r in resources %}
+    <a class="card" href="{{ admin_url(r.slug ~ '/') }}">
+        <div class="card-top">
+            <span class="c-pink">class</span> <span class="c-cyan">{{ r.model.__name__ }}</span><span class="muted">:</span>
+        </div>
+        <div class="card-count">{{ counts[r.slug] }}</div>
+        <div class="card-label muted">{{ r.title | lower }}.count()</div>
+    </a>
+    {% endfor %}
+</div>
+
+<pre class="code-block"><span class="c-muted"># quick reference</span>
+<span class="c-pink">GET</span>  <span class="c-green">/api/profile-data/</span>   <span class="c-muted">→ profile</span>
+<span class="c-pink">GET</span>  <span class="c-green">/api/skills/</span>         <span class="c-muted">→ skill categories</span>
+<span class="c-pink">GET</span>  <span class="c-green">/api/experience/</span>     <span class="c-muted">→ experience</span>
+<span class="c-pink">GET</span>  <span class="c-green">/api/projects/</span>       <span class="c-muted">→ projects</span>
+<span class="c-pink">GET</span>  <span class="c-green">/api/rewards/</span>        <span class="c-muted">→ rewards</span>
+<span class="c-orange">POST</span> <span class="c-green">/api/contact/</span>        <span class="c-muted">→ contact form email</span></pre>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% set active = resource.slug %}
+{% block title %}delete {{ resource.singular | lower }}{% endblock %}
+{% block tab %}{{ resource.slug | replace('-', '_') }}.py:{{ obj.id }}{% endblock %}
+{% block path %}{{ resource.slug }}{% endblock %}
+{% block command %}rm {{ obj.id }}{% endblock %}
+{% block content %}
+<div class="danger-box">
+    <pre><span class="c-pink">rm:</span> remove {{ resource.singular | lower }} <span class="c-orange">'{{ obj }}'</span> (id={{ obj.id }})?
+<span class="muted">This cannot be undone.{% if resource.files %} Uploaded files are deleted from Cloudinary too.{% endif %}{% if resource.slug == 'users' %} The user's profile is deleted too.{% endif %}</span></pre>
+    <form method="post" action="{{ admin_url(resource.slug ~ '/' ~ obj.id ~ '/delete') }}" class="danger-actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <a class="btn btn-ghost" href="{{ admin_url(resource.slug ~ '/') }}">n <span class="muted">// keep it</span></a>
+        <button type="submit" class="btn btn-danger">y <span class="muted-dark">// delete</span></button>
+    </form>
+</div>
+{% endblock %}

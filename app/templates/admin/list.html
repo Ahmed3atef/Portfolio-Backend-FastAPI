@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% set active = resource.slug %}
+{% block title %}{{ resource.title | lower }}{% endblock %}
+{% block tab %}{{ resource.slug | replace('-', '_') }}.py{% endblock %}
+{% block path %}{{ resource.slug }}{% endblock %}
+{% block command %}ls -la{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1 class="h1"><span class="c-pink">class</span> <span class="c-cyan">{{ resource.model.__name__ }}</span> <span class="badge">{{ items | length }} rows</span></h1>
+    <div class="toolbar-actions">
+        <label class="grep">
+            <span class="c-green">grep</span>
+            <input type="search" data-filter="#rows" placeholder="filter…" aria-label="Filter rows" spellcheck="false">
+        </label>
+        <a class="btn btn-primary" href="{{ admin_url(resource.slug ~ '/new') }}">+ new {{ resource.singular | lower }}</a>
+    </div>
+</div>
+
+{% if items %}
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="col-id">id</th>
+                {% for col in resource.columns %}<th>{{ col.label | lower | replace(' ', '_') }}</th>{% endfor %}
+                <th class="col-actions"></th>
+            </tr>
+        </thead>
+        <tbody id="rows">
+            {% for item in items %}
+            <tr>
+                <td class="col-id muted">{{ item.id }}</td>
+                {% for col in resource.columns %}
+                {% set value = col.getter(item) %}
+                <td>
+                    {% if col.is_image %}
+                        {% if value %}<img class="thumb" src="{{ value }}" alt="" loading="lazy">{% endif %}
+                    {% elif value is sameas true %}<span class="c-green">True</span>
+                    {% elif value is sameas false %}<span class="c-pink">False</span>
+                    {% elif value is none %}<span class="muted">None</span>
+                    {% else %}<span class="cell">{{ value }}</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+                <td class="col-actions">
+                    <a class="btn btn-sm" href="{{ admin_url(resource.slug ~ '/' ~ item.id ~ '/edit') }}">edit</a>
+                    <a class="btn btn-sm btn-danger-ghost" href="{{ admin_url(resource.slug ~ '/' ~ item.id ~ '/delete') }}">rm</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty">
+    <pre><span class="c-muted">&gt;&gt;&gt;</span> {{ resource.model.__name__ }}.objects.all()
+[]</pre>
+    <p class="muted">Nothing here yet.</p>
+    <a class="btn btn-primary" href="{{ admin_url(resource.slug ~ '/new') }}">+ create the first one</a>
+</div>
+{% endif %}
+{% endblock %}

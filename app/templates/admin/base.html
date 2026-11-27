@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}admin{% endblock %} — portfolio.admin</title>
+    <link rel="icon" href="{{ static('core/favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ static('admin/admin.css') }}">
+    <script src="{{ static('admin/admin.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% block layout %}
+<div class="ide">
+    <aside class="explorer">
+        <div class="explorer-head">
+            <span class="dots"><i class="dot red"></i><i class="dot yellow"></i><i class="dot green"></i></span>
+            <span class="explorer-title">EXPLORER</span>
+        </div>
+        <nav class="tree" aria-label="Admin sections">
+            <div class="tree-root">▾ ~/portfolio/admin</div>
+            <a class="tree-item {% if active == 'dashboard' %}active{% endif %}" href="{{ admin_url() }}">
+                <span class="ext ext-md">md</span>README.md
+            </a>
+            {% for r in resources %}
+            <a class="tree-item {% if active == r.slug %}active{% endif %}" href="{{ admin_url(r.slug ~ '/') }}">
+                <span class="ext ext-py">py</span>{{ r.slug | replace('-', '_') }}.py
+            </a>
+            {% endfor %}
+            <div class="tree-root tree-sep">▾ links</div>
+            <a class="tree-item" href="/docs" target="_blank" rel="noopener"><span class="ext ext-json">{}</span>openapi.json</a>
+            <a class="tree-item" href="/" target="_blank" rel="noopener"><span class="ext ext-html">&lt;&gt;</span>index.html</a>
+            <a class="tree-item" href="{{ frontend_url }}" target="_blank" rel="noopener noreferrer"><span class="ext ext-js">js</span>frontend.jsx</a>
+        </nav>
+        <form method="post" action="{{ admin_url('logout') }}" class="logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-block">$ exit <span class="muted">// logout</span></button>
+        </form>
+    </aside>
+
+    <main class="editor">
+        <header class="tabs">
+            <div class="tab active">{% block tab %}README.md{% endblock %}<span class="tab-x">×</span></div>
+        </header>
+        <div class="prompt">
+            <span class="p-user">{{ current_user.first_name | lower or 'admin' }}@portfolio</span><span class="p-sep">:</span><span class="p-path">~{{ admin_url() }}{% block path %}{% endblock %}</span><span class="p-dollar">$</span>
+            <span class="p-cmd">{% block command %}cat README.md{% endblock %}</span><span class="cursor"></span>
+        </div>
+
+        <section class="content">
+            {% for category, message in flashes %}
+            <div class="alert alert-{{ category }}" role="status">
+                <span class="alert-tag">{{ '[ OK ]' if category == 'success' else '[FAIL]' }}</span> {{ message }}
+            </div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </section>
+
+        <footer class="statusbar">
+            <span class="sb-item sb-accent">⎇ main</span>
+            <span class="sb-item">● {{ current_user.email if current_user else 'guest' }}</span>
+            <span class="sb-spacer"></span>
+            <span class="sb-item">FastAPI</span>
+            <span class="sb-item">Python 3.14</span>
+            <span class="sb-item">UTF-8</span>
+            <span class="sb-item sb-ok">✓ secure session</span>
+        </footer>
+    </main>
+</div>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>{{ status_code }} // CYBERNETIC CORE</title>
+    <link rel="icon" href="{{ static('core/favicon.png') }}" type="image/png"/>
+    <link rel="stylesheet" href="{{ static('core/styles.css') }}"/>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">/// ERROR {{ status_code }} ///</h1>
+            <h2 class="subtitle">SIGNAL LOST</h2>
+            <p class="description">{{ message }}</p>
+        </div>
+        <div class="buttons-container">
+            <a href="/"><button class="cyber-button green-btn">RETURN TO CORE</button></a>
+        </div>
+    </div>
+</body>
+</html>
